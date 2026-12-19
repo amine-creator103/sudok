@@ -16,39 +16,37 @@ sudok systemctl status ssh
 
 ## Install
 
-Use a system with `sudo`, APT and GNU coreutils. Boot maintenance and journal history require systemd. Releases include static x86-64 and ARM64 binaries, shell completions, both systemd units and install scripts.
-
-### From a release
-
-Download the archive for your machine and verify its checksum before running the installer. The commands below use the v0.1.0 release. Review the installer before granting it root access.
-
-```bash
-set -e
-version=v0.1.0
-base="https://github.com/amine-creator103/sudok/releases/download/$version"
-name="sudok-$version-$(uname -m)-unknown-linux-musl"
-curl -fLO "$base/$name.tar.gz"
-curl -fLO "$base/SHA256SUMS"
-sha256sum --check --ignore-missing SHA256SUMS
-tar -xzf "$name.tar.gz"
-cd "$name"
-sudo ./install.sh ./sudok
-sudok help
-```
-
-### From source
-
-With Rust 1.85 or later and a system linker installed, build as a regular user.
+Run these commands as your regular user on Debian or Ubuntu.
 
 ```bash
 git clone https://github.com/amine-creator103/sudok.git
 cd sudok
-cargo build --release --locked --offline
-./target/release/sudok --dry-run up
-sudo ./install.sh
+bash install.sh
 ```
 
-The installer places `sudok` in `/usr/local/bin`, completions under `/usr/local/share` and units in `/etc/systemd/system`. Automatic maintenance starts **disabled** on a fresh install. Restart a shell with bash-completion or Zsh's compinit enabled to load completions. Set `NO_COLOR=1` to disable color.
+The installer checks the Rust minimum in [Cargo.toml](Cargo.toml), Cargo and the system linker, then runs `cargo build --release --locked`. If a tool is missing, follow the printed instructions and rerun `bash install.sh`. For a fresh development environment, install [Rust with Cargo](https://rustup.rs) and the `build-essential` package.
+
+Only the file installation and systemd reload use `sudo`. The installer verifies `/usr/local/bin/sudok --version`. Rerunning it updates the binary, Bash and Zsh completions and systemd units. **Boot maintenance stays opt-in.** Existing timer settings are preserved.
+
+### Prebuilt binaries
+
+Download the archive for your architecture from [Releases](https://github.com/amine-creator103/sudok/releases), verify it against the accompanying `SHA256SUMS` and extract it. Pass the verified executable to this checkout's installer to skip compilation, including for v0.1.0.
+
+```bash
+bash install.sh /path/to/extracted/sudok
+```
+
+Release archives containing the updated installer also support `bash install.sh` directly beside the bundled binary. Neither prebuilt route needs Rust or Cargo.
+
+### Staging and shell setup
+
+From any working directory, use an absolute staging root to install without privileges or systemd changes.
+
+```bash
+DESTDIR="$PWD/stage" bash /path/to/sudok/install.sh
+```
+
+Completions go under `/usr/local/share` and units under `/etc/systemd/system`. Start a new shell with bash-completion or Zsh's compinit enabled. Set `NO_COLOR=1` to disable colors.
 
 ## Commands
 
