@@ -1,0 +1,16 @@
+[package]
+name = "sudok"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Native sudo shortcuts and opt-in APT boot maintenance for Debian and Ubuntu"
+license = "MIT"
+repository = "https://github.com/amine-creator103/sudok"
+publish = false
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

@@ -1,0 +1,35 @@
+#compdef sudok
+
+local -i sub=2
+local -a choices packages
+(( CURRENT > 2 )) && [[ $words[2] == --dry-run ]] && sub=3
+if (( CURRENT == sub )); then
+    choices=(up i r rm rf clean auto status logs help --)
+    (( sub == 2 )) && choices+=(--dry-run --help --version)
+    compadd -- "${choices[@]}"
+    return
+fi
+
+case $words[sub] in
+    i)
+        [[ $PREFIX == -* ]] && return 1
+        packages=("${(@f)$(apt-cache pkgnames "$PREFIX" 2>/dev/null)}")
+        compadd -a packages
+        ;;
+    r)
+        packages=("${(@f)$(dpkg-query -W -f='${db:Status-Status} ${Package}\n' 2>/dev/null |
+            awk '$1 == "installed" { print $2 }')}")
+        compadd -a packages
+        ;;
+    auto) (( CURRENT == sub + 1 )) && compadd -- on off ;;
+    rm|rf) (( CURRENT == sub + 1 )) && _files ;;
+    up|clean|status|logs|help|--help|--version) ;;
+    --)
+        if (( CURRENT == sub + 1 )); then
+            _command_names
+        else
+            _files
+        fi
+        ;;
+    *) _files ;;
+esac

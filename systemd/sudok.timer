@@ -1,0 +1,10 @@
+[Unit]
+Description=Run sudok maintenance once after boot
+
+[Timer]
+OnBootSec=3min
+RandomizedDelaySec=2min
+Unit=sudok.service
+
+[Install]
+WantedBy=timers.target
